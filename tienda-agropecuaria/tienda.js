@@ -71,33 +71,63 @@ else setTimeout(initScrollExperience,80);
 
 
 
-// Bienvenida sonora 8D de corta duración: solo se reproduce al entrar.
-// El navegador exige una interacción del visitante para habilitar el audio.
+// Firma sonora corporativa: cálida, breve y espacial (estéreo 8D).
+// Se reproduce una sola vez cuando el visitante pulsa "Ingresar a la tienda".
 function playWelcomeSound(){
  const AC=window.AudioContext||window.webkitAudioContext;
  if(!AC)return;
- const ctx=new AC();
- const master=ctx.createGain();master.gain.setValueAtTime(.0001,ctx.currentTime);master.gain.exponentialRampToValueAtTime(.19,ctx.currentTime+.45);master.gain.setValueAtTime(.19,ctx.currentTime+5.2);master.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+7.8);master.connect(ctx.destination);
- // Brisa ambiental suave con movimiento estéreo lento.
- const length=ctx.sampleRate*8;
- const noiseBuffer=ctx.createBuffer(1,length,ctx.sampleRate);
- const channel=noiseBuffer.getChannelData(0);
- for(let i=0;i<length;i++)channel[i]=(Math.random()*2-1)*.22;
- const wind=ctx.createBufferSource();wind.buffer=noiseBuffer;
- const filter=ctx.createBiquadFilter();filter.type="lowpass";filter.frequency.value=520;
- const windGain=ctx.createGain();windGain.gain.value=.16;
- const windPan=ctx.createStereoPanner();windPan.pan.setValueAtTime(-.85,ctx.currentTime);windPan.pan.linearRampToValueAtTime(.85,ctx.currentTime+3.8);windPan.pan.linearRampToValueAtTime(-.85,ctx.currentTime+7.6);
- wind.connect(filter);filter.connect(windGain);windGain.connect(windPan);windPan.connect(master);wind.start();wind.stop(ctx.currentTime+8);
- // Cantos breves y suaves, alternando de izquierda a derecha.
- for(let i=0;i<7;i++){
-  const start=ctx.currentTime+.35+i*.88;
-  const osc=ctx.createOscillator(),gain=ctx.createGain(),pan=ctx.createStereoPanner();
-  osc.type="sine";osc.frequency.setValueAtTime(2100+(i%3)*280,start);osc.frequency.exponentialRampToValueAtTime(1350+(i%2)*220,start+.22);
-  gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(.12,start+.035);gain.gain.exponentialRampToValueAtTime(.0001,start+.28);
-  pan.pan.setValueAtTime(i%2===0?-.95:.95,start);pan.pan.linearRampToValueAtTime(i%2===0?.55:-.55,start+.28);
-  osc.connect(gain);gain.connect(pan);pan.connect(master);osc.start(start);osc.stop(start+.3);
- }
- setTimeout(()=>ctx.close().catch(()=>{}),8500);
+ const ctx=new AC(), start=ctx.currentTime;
+ const master=ctx.createGain();
+ master.gain.setValueAtTime(.0001,start);
+ master.gain.linearRampToValueAtTime(.12,start+.65);
+ master.gain.setValueAtTime(.12,start+4.2);
+ master.gain.exponentialRampToValueAtTime(.0001,start+6.4);
+ master.connect(ctx.destination);
+
+ // Acorde cálido y elegante, con movimiento suave entre canales.
+ const pad=ctx.createGain();
+ pad.gain.setValueAtTime(.0001,start);
+ pad.gain.linearRampToValueAtTime(.30,start+1);
+ pad.gain.exponentialRampToValueAtTime(.0001,start+6.1);
+ pad.connect(master);
+ [196,246.94,293.66,392].forEach((hz,index)=>{
+  const osc=ctx.createOscillator(), voice=ctx.createGain(), pan=ctx.createStereoPanner();
+  osc.type="sine";osc.frequency.setValueAtTime(hz,start);osc.detune.value=index%2?5:-5;
+  voice.gain.value=index===0?.19:.10;
+  pan.pan.setValueAtTime(index%2?-.72:.72,start);
+  pan.pan.linearRampToValueAtTime(index%2?.5:-.5,start+5.6);
+  osc.connect(voice);voice.connect(pan);pan.connect(pad);
+  osc.start(start);osc.stop(start+6.3);
+ });
+
+ // Campanas cristalinas ascendentes con paneo alternado.
+ [587.33,739.99,880,1174.66].forEach((hz,index)=>{
+  const t=start+.5+index*.48;
+  const osc=ctx.createOscillator(), overtone=ctx.createOscillator();
+  const env=ctx.createGain(), pan=ctx.createStereoPanner(), overtoneGain=ctx.createGain();
+  osc.type="sine";osc.frequency.setValueAtTime(hz,t);
+  overtone.type="sine";overtone.frequency.setValueAtTime(hz*2.01,t);
+  overtoneGain.gain.value=.10;
+  env.gain.setValueAtTime(.0001,t);
+  env.gain.exponentialRampToValueAtTime(index===3?.11:.07,t+.035);
+  env.gain.exponentialRampToValueAtTime(.0001,t+1.6);
+  pan.pan.setValueAtTime(index%2?-.95:.95,t);
+  pan.pan.linearRampToValueAtTime(index%2?.65:-.65,t+1.2);
+  osc.connect(env);overtone.connect(overtoneGain);overtoneGain.connect(env);
+  env.connect(pan);pan.connect(master);
+  osc.start(t);overtone.start(t);osc.stop(t+1.7);overtone.stop(t+1.7);
+ });
+
+ // Nota grave discreta para dar profundidad a la firma sonora.
+ const bass=ctx.createOscillator(), bassEnv=ctx.createGain(), low=ctx.createBiquadFilter();
+ bass.type="sine";bass.frequency.setValueAtTime(98,start+.1);
+ low.type="lowpass";low.frequency.value=170;
+ bassEnv.gain.setValueAtTime(.0001,start);
+ bassEnv.gain.linearRampToValueAtTime(.075,start+.18);
+ bassEnv.gain.exponentialRampToValueAtTime(.0001,start+2.1);
+ bass.connect(low);low.connect(bassEnv);bassEnv.connect(master);
+ bass.start(start);bass.stop(start+2.2);
+ setTimeout(()=>ctx.close().catch(()=>{}),7000);
 }
 const welcomeScreen=document.getElementById("welcome-screen");
 document.body.classList.add("welcome-active");
