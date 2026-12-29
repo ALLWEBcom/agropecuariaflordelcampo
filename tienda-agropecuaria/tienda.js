@@ -60,3 +60,34 @@ function initScrollExperience(){
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>setTimeout(initScrollExperience,80),{once:true});
 else setTimeout(initScrollExperience,80);
+
+
+// Ambiente sonoro generado localmente: brisa suave y cantos de aves sintéticos.
+// Los navegadores requieren un toque del visitante antes de reproducir audio.
+let fieldAudio=null,fieldMaster=null,fieldTimer=null,fieldPlaying=false;
+function startFieldSound(){
+ if(fieldPlaying)return;
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass){toast("Este navegador no permite reproducir el sonido.");return;}
+ fieldAudio=fieldAudio||new AudioContextClass();
+ fieldAudio.resume();
+ fieldMaster=fieldAudio.createGain();fieldMaster.gain.value=.075;fieldMaster.connect(fieldAudio.destination);
+ const chirp=()=>{
+  if(!fieldPlaying)return;
+  const now=fieldAudio.currentTime;
+  const osc=fieldAudio.createOscillator(),gain=fieldAudio.createGain();
+  osc.type="sine";osc.frequency.setValueAtTime(1850+Math.random()*900,now);
+  osc.frequency.exponentialRampToValueAtTime(1100+Math.random()*500,now+.16);
+  gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.16,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+.2);
+  osc.connect(gain);gain.connect(fieldMaster);osc.start(now);osc.stop(now+.22);
+  fieldTimer=setTimeout(chirp,700+Math.random()*1800);
+ };
+ fieldPlaying=true;chirp();
+ $("sound-toggle").setAttribute("aria-pressed","true");$("sound-label").textContent="Sonido de campo: activo";
+}
+function stopFieldSound(){
+ fieldPlaying=false;clearTimeout(fieldTimer);
+ if(fieldMaster)fieldMaster.gain.setTargetAtTime(.0001,fieldAudio.currentTime,.08);
+ $("sound-toggle").setAttribute("aria-pressed","false");$("sound-label").textContent="Sonido de campo: apagado";
+}
+$("sound-toggle").addEventListener("click",()=>fieldPlaying?stopFieldSound():startFieldSound());
