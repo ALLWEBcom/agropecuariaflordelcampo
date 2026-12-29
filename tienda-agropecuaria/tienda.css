@@ -146,3 +146,9 @@ body.welcome-active{overflow:hidden}
 }
 
 @media(max-width:900px){.mobile-owner-link{display:block;width:100%;margin-top:8px;padding:13px 15px;border:1px solid #d9aa45;border-radius:10px;background:linear-gradient(135deg,#d9aa45,#f0d58f);color:#173d25;font-weight:800;text-align:left;cursor:pointer;box-shadow:0 5px 14px #071b1025}.mobile-owner-link:focus-visible{outline:2px solid #fff;outline-offset:3px}}@media(min-width:901px){.mobile-owner-link{display:none}}
+
+.image-help{display:block;color:#68766b;font-size:11px;line-height:1.5;margin-top:-7px}
+.admin-row{flex-wrap:wrap}
+.admin-row>span:first-child{min-width:0;overflow-wrap:anywhere}
+.admin-row button{margin:2px}
+@media(max-width:600px){.owner-modal{padding:24px 18px}.admin-row{align-items:flex-start}.admin-row>span:last-child{width:100%;display:flex}.admin-row button{flex:1;padding:10px}}
