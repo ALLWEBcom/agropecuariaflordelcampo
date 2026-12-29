@@ -12,10 +12,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="#inicio"><span class="brand-mark">🌿</span><span><b>FLOR DEL CAMPO</b><small>AGROPECUARIA</small></span></a>
+<div class="welcome-screen" id="welcome-screen" role="dialog" aria-label="Bienvenido a Agropecuaria Flor del Campo"><div class="welcome-glow"></div><img class="welcome-logo" src="assets/logo.webp" alt="Logo oficial de Agropecuaria Flor del Campo"><p class="welcome-kicker">BIENVENIDOS A</p><h1>FLOR DEL CAMPO</h1><p class="welcome-caption">Tradición, confianza y amor por el campo.</p><button class="welcome-enter" id="welcome-enter" type="button">Ingresar a la tienda <span aria-hidden="true">→</span></button><small class="welcome-audio-note">Una bienvenida con ambiente sonoro envolvente</small></div>
+<header class="topbar"><a class="brand" href="#inicio"><img class="brand-logo" src="assets/logo.webp" alt="Logo Flor del Campo"><span><b>FLOR DEL CAMPO</b><small>AGROPECUARIA</small></span></a>
 <button class="mobile-menu" id="mobile-menu" aria-label="Abrir menú">☰</button>
 <nav id="nav"><a href="#inicio">Inicio</a><a href="#categorias">Categorías</a><a href="#productos">Productos</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a></nav>
-<div class="header-actions"><button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false"><span>♫</span><span id="sound-label">Sonido de campo: apagado</span></button><button class="cart-button" id="open-cart">Carrito <span id="cart-count">0</span></button><button class="owner-button" id="owner-open">Propietario</button></div></header>
+<div class="header-actions"><button class="cart-button" id="open-cart">Carrito <span id="cart-count">0</span></button><button class="owner-button" id="owner-open">Propietario</button></div></header>
 <main id="inicio">
 <section class="hero hero-premium">
 <div class="hero-copy">
@@ -25,7 +26,7 @@
 <div class="hero-actions"><a class="btn primary" href="#productos">Explorar tienda <span aria-hidden="true">→</span></a><a class="btn hero-outline" href="#contacto">Hablar con nosotros</a></div>
 <div class="hero-trust"><span>✓ Atención cercana</span><span>✓ Productos seleccionados</span><span>✓ Cotización por WhatsApp</span></div>
 </div>
-<div class="hero-art hero-emblem"><div class="emblem-ring"><div class="emblem-sun"></div><div class="emblem-animals" aria-label="Animales de granja"><span>🐄</span><span>🐎</span><span>🐕</span><span>🐖</span><span>🐓</span><span>🐈</span></div><div class="emblem-name"><small>AGROPECUARIA</small><strong>FLOR DEL<br>CAMPO</strong></div></div></div>
+<div class="hero-art hero-emblem"><img class="hero-logo" src="assets/logo.webp" alt="Agropecuaria Flor del Campo: logo oficial"></div>
 <div class="hero-bottom-note"><span>🌱 Productos de calidad</span><span>🚚 Entrega confiable</span><span>🐾 Cuidado animal</span><span>🤝 Siempre contigo</span></div>
 </section>
 <section class="field-story" aria-label="Nuestra esencia"><div class="story-heading"><span class="eyebrow">RAÍCES EN EL CAMPO</span><h2>El cuidado de tu tierra<br><em>merece lo mejor.</em></h2><p>Soluciones para el bienestar animal y el trabajo diario del productor.</p></div><figure class="story-photo story-photo-wide"><img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=85" alt="Cultivos verdes y paisaje rural" loading="lazy"><figcaption>Comprometidos con el campo y quienes lo hacen crecer.</figcaption></figure><figure class="story-photo story-photo-tall"><img src="https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=1000&q=85" alt="Ganado en un entorno rural" loading="lazy"><figcaption>Bienestar y confianza en cada elección.</figcaption></figure></section>
