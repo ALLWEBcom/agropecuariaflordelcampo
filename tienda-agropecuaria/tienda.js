@@ -62,32 +62,41 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 else setTimeout(initScrollExperience,80);
 
 
-// Ambiente sonoro generado localmente: brisa suave y cantos de aves sintéticos.
-// Los navegadores requieren un toque del visitante antes de reproducir audio.
-let fieldAudio=null,fieldMaster=null,fieldTimer=null,fieldPlaying=false;
-function startFieldSound(){
- if(fieldPlaying)return;
- const AudioContextClass=window.AudioContext||window.webkitAudioContext;
- if(!AudioContextClass){toast("Este navegador no permite reproducir el sonido.");return;}
- fieldAudio=fieldAudio||new AudioContextClass();
- fieldAudio.resume();
- fieldMaster=fieldAudio.createGain();fieldMaster.gain.value=.075;fieldMaster.connect(fieldAudio.destination);
- const chirp=()=>{
-  if(!fieldPlaying)return;
-  const now=fieldAudio.currentTime;
-  const osc=fieldAudio.createOscillator(),gain=fieldAudio.createGain();
-  osc.type="sine";osc.frequency.setValueAtTime(1850+Math.random()*900,now);
-  osc.frequency.exponentialRampToValueAtTime(1100+Math.random()*500,now+.16);
-  gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.16,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+.2);
-  osc.connect(gain);gain.connect(fieldMaster);osc.start(now);osc.stop(now+.22);
-  fieldTimer=setTimeout(chirp,700+Math.random()*1800);
- };
- fieldPlaying=true;chirp();
- $("sound-toggle").setAttribute("aria-pressed","true");$("sound-label").textContent="Sonido de campo: activo";
+
+
+// Bienvenida sonora 8D de corta duración: solo se reproduce al entrar.
+// El navegador exige una interacción del visitante para habilitar el audio.
+function playWelcomeSound(){
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return;
+ const ctx=new AC();
+ const master=ctx.createGain();master.gain.setValueAtTime(.0001,ctx.currentTime);master.gain.exponentialRampToValueAtTime(.19,ctx.currentTime+.45);master.gain.setValueAtTime(.19,ctx.currentTime+5.2);master.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+7.8);master.connect(ctx.destination);
+ // Brisa ambiental suave con movimiento estéreo lento.
+ const length=ctx.sampleRate*8;
+ const noiseBuffer=ctx.createBuffer(1,length,ctx.sampleRate);
+ const channel=noiseBuffer.getChannelData(0);
+ for(let i=0;i<length;i++)channel[i]=(Math.random()*2-1)*.22;
+ const wind=ctx.createBufferSource();wind.buffer=noiseBuffer;
+ const filter=ctx.createBiquadFilter();filter.type="lowpass";filter.frequency.value=520;
+ const windGain=ctx.createGain();windGain.gain.value=.16;
+ const windPan=ctx.createStereoPanner();windPan.pan.setValueAtTime(-.85,ctx.currentTime);windPan.pan.linearRampToValueAtTime(.85,ctx.currentTime+3.8);windPan.pan.linearRampToValueAtTime(-.85,ctx.currentTime+7.6);
+ wind.connect(filter);filter.connect(windGain);windGain.connect(windPan);windPan.connect(master);wind.start();wind.stop(ctx.currentTime+8);
+ // Cantos breves y suaves, alternando de izquierda a derecha.
+ for(let i=0;i<7;i++){
+  const start=ctx.currentTime+.35+i*.88;
+  const osc=ctx.createOscillator(),gain=ctx.createGain(),pan=ctx.createStereoPanner();
+  osc.type="sine";osc.frequency.setValueAtTime(2100+(i%3)*280,start);osc.frequency.exponentialRampToValueAtTime(1350+(i%2)*220,start+.22);
+  gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(.12,start+.035);gain.gain.exponentialRampToValueAtTime(.0001,start+.28);
+  pan.pan.setValueAtTime(i%2===0?-.95:.95,start);pan.pan.linearRampToValueAtTime(i%2===0?.55:-.55,start+.28);
+  osc.connect(gain);gain.connect(pan);pan.connect(master);osc.start(start);osc.stop(start+.3);
+ }
+ setTimeout(()=>ctx.close().catch(()=>{}),8500);
 }
-function stopFieldSound(){
- fieldPlaying=false;clearTimeout(fieldTimer);
- if(fieldMaster)fieldMaster.gain.setTargetAtTime(.0001,fieldAudio.currentTime,.08);
- $("sound-toggle").setAttribute("aria-pressed","false");$("sound-label").textContent="Sonido de campo: apagado";
-}
-$("sound-toggle").addEventListener("click",()=>fieldPlaying?stopFieldSound():startFieldSound());
+const welcomeScreen=document.getElementById("welcome-screen");
+document.body.classList.add("welcome-active");
+document.getElementById("welcome-enter").addEventListener("click",()=>{
+ playWelcomeSound();
+ welcomeScreen.classList.add("is-leaving");
+ document.body.classList.remove("welcome-active");
+ setTimeout(()=>welcomeScreen.remove(),1000);
+},{once:true});
