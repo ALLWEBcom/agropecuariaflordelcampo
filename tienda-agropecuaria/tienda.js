@@ -50,8 +50,8 @@ async function uploadPhotoToDrive(file){
  frame.name=target;frame.style.display="none";document.body.appendChild(frame);
  const form=document.createElement("form");form.method="POST";form.enctype="multipart/form-data";form.action=DRIVE_UPLOAD_URL;form.target=target;form.style.display="none";
  const photo=document.createElement("input");photo.type="file";photo.name="photo";photo.accept="image/*";
- const name=document.createElement("input");name.type="hidden";name.name="productName";name.value=$("product-name").value.trim()||"producto";
- const transfer=new DataTransfer();transfer.items.add(file);photo.files=transfer.files;form.append(photo,name);document.body.appendChild(form);
+ const name=document.createElement("input");name.type="hidden";name.name="productName";name.value=$("product-name").value.trim()||"producto";const token=document.createElement("input");token.type="hidden";token.name="idToken";token.value=await auth.currentUser.getIdToken();
+ const transfer=new DataTransfer();transfer.items.add(file);photo.files=transfer.files;form.append(photo,name,token);document.body.appendChild(form);
  return new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>finish(new Error("La carga tardó demasiado. Intenta nuevamente.")),60000);
   const finish=(err,data)=>{clearTimeout(timer);window.removeEventListener("message",listener);form.remove();frame.remove();err?reject(err):resolve(data.url);};
