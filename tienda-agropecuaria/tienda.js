@@ -4,7 +4,14 @@ import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot
 import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
 // Completa estos datos en Firebase Console. Nunca publiques claves privadas o contraseñas aquí.
-const firebaseConfig = { apiKey:"REEMPLAZAR_API_KEY", authDomain:"REEMPLAZAR_PROYECTO.firebaseapp.com", projectId:"REEMPLAZAR_PROYECTO", storageBucket:"REEMPLAZAR_PROYECTO.appspot.com", appId:"REEMPLAZAR_APP_ID" };
+const firebaseConfig = {
+  apiKey: "AIzaSyD5yTwqYxLxR6_eyaPQHj0_kdpCy5GEacM",
+  authDomain: "agropecuaria-flor-del-campo.firebaseapp.com",
+  projectId: "agropecuaria-flor-del-campo",
+  storageBucket: "agropecuaria-flor-del-campo.firebasestorage.app",
+  messagingSenderId: "1074633763555",
+  appId: "1:1074633763555:web:77ea500d7abfa8afdd33d6"
+};
 const OWNER_EMAIL = "Agropecuariaflordelcampo1@gmail.com";
 const WHATSAPP_NUMBER = "573000999837"; // WhatsApp de Agropecuaria Flor del Campo.
 
