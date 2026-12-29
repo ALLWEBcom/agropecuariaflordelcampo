@@ -144,3 +144,5 @@ body.welcome-active{overflow:hidden}
  .mobile-menu{color:#f2d58d;background:#173f29;border:1px solid rgba(220,190,115,.5);border-radius:10px;width:42px;height:42px;box-shadow:0 4px 14px #071b1040}
  .mobile-menu:focus-visible{outline:2px solid #e6c477;outline-offset:3px}
 }
+
+@media(max-width:900px){.mobile-owner-link{display:block;width:100%;margin-top:8px;padding:13px 15px;border:1px solid #d9aa45;border-radius:10px;background:linear-gradient(135deg,#d9aa45,#f0d58f);color:#173d25;font-weight:800;text-align:left;cursor:pointer;box-shadow:0 5px 14px #071b1025}.mobile-owner-link:focus-visible{outline:2px solid #fff;outline-offset:3px}}@media(min-width:901px){.mobile-owner-link{display:none}}
