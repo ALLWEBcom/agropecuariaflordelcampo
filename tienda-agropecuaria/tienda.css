@@ -108,3 +108,16 @@ body.welcome-active{overflow:hidden}
 .social-link:hover .social-arrow{transform:translate(3px,-3px)}
 @media(max-width:760px){footer{justify-content:center;text-align:center}.footer-social{width:100%;justify-content:center;margin:8px auto 0;flex-wrap:wrap}.social-label{width:100%}}
 @media(prefers-reduced-motion:reduce){.social-link,.social-link:before,.social-icon-wrap,.tiktok-logo,.social-arrow{transition:none!important}}
+
+/* TikTok compacto: icono discreto con movimiento y brillo cromático */
+.footer-social{gap:9px}
+.social-link{gap:8px;padding:6px 10px 6px 7px;border-radius:13px}
+.social-icon-wrap{width:29px;height:29px;border-radius:9px;box-shadow:2px 0 0 #25f4ee,-2px 0 0 #fe2c55}
+.tiktok-logo{width:17px;height:17px;filter:drop-shadow(1px 0 #25f4ee) drop-shadow(-1px 0 #fe2c55);animation:tiktokFloat 3.2s ease-in-out infinite}
+.social-copy{gap:2px}
+.social-copy b{font-size:11px}
+.social-copy small{font-size:9px}
+.social-arrow{font-size:13px;margin-left:2px}
+@keyframes tiktokFloat{0%,100%{transform:translateY(0);filter:drop-shadow(1px 0 #25f4ee) drop-shadow(-1px 0 #fe2c55)}50%{transform:translateY(-2px);filter:drop-shadow(2px 0 #25f4ee) drop-shadow(-2px 0 #fe2c55) drop-shadow(0 0 4px #fe2c5577)}}
+.social-link:hover .tiktok-logo{animation:none;transform:scale(1.1);filter:drop-shadow(2px 0 #25f4ee) drop-shadow(-2px 0 #fe2c55) drop-shadow(0 0 5px #25f4ee88)}
+@media(prefers-reduced-motion:reduce){.tiktok-logo{animation:none!important}}
