@@ -12,6 +12,9 @@ const firebaseConfig = {
   appId: "1:1074633763555:web:77ea500d7abfa8afdd33d6"
 };
 const OWNER_EMAIL = "Agropecuariaflordelcampo1@gmail.com";
+// Pega aquí la URL de implementación de Google Apps Script después de desplegarla como aplicación web.
+const DRIVE_UPLOAD_URL = "PEGAR_URL_APPS_SCRIPT_AQUI";
+const DRIVE_FOLDER_ID = "14IIFIG11nqAKzoqgfI-qYZS8M7FNldpt";
 const WHATSAPP_NUMBER = "573000999837"; // WhatsApp de Agropecuaria Flor del Campo.
 
 const $ = id => document.getElementById(id);
@@ -37,9 +40,35 @@ $("category-grid").addEventListener("click",e=>{const b=e.target.closest("[data-
 $("search").addEventListener("input",renderProducts);
 $("open-cart").onclick=()=>$("cart-overlay").hidden=false;$("close-cart").onclick=()=>$("cart-overlay").hidden=true;$("send-order").onclick=sendWhatsApp;$("contact-whatsapp").onclick=e=>{e.preventDefault();if(cart.length)sendWhatsApp();else if(/^\d{10,15}$/.test(WHATSAPP_NUMBER)&&!WHATSAPP_NUMBER.includes("X"))window.open("https://wa.me/"+WHATSAPP_NUMBER,"_blank","noopener");else toast("Falta configurar el WhatsApp de contacto.");};
 $("mobile-menu").onclick=()=>$("nav").classList.toggle("open");$("year").textContent=new Date().getFullYear();
-function resetForm(){$("product-form").reset();$("product-id").value="";$("product-active").checked=true;editingId=null;$("cancel-edit").hidden=true;}
-function renderAdmin(){const list=products.filter(p=>!p.id.startsWith("demo-"));$("admin-products").innerHTML=list.map(p=>`<div class="admin-row"><span><b>${escapeHtml(p.name)}</b><br><small>${escapeHtml(p.reference||"")} · ${money(p.price)}</small></span><span><button data-edit="${p.id}">Editar</button> <button data-delete="${p.id}">Eliminar</button></span></div>`).join("")||"<small>Aún no hay productos guardados.</small>";}
-$("admin-products").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit]");const del=e.target.closest("[data-delete]");if(edit){const p=products.find(x=>x.id===edit.dataset.edit);if(!p)return;editingId=p.id;$("product-id").value=p.id;$("product-name").value=p.name;$("product-ref").value=p.reference||"";$("product-category").value=p.category;$("product-price").value=p.price;$("product-stock").value=p.stock||0;$("product-description").value=p.description||"";$("product-image-url").value=p.imageUrl||"";$("product-active").checked=p.active!==false;$("cancel-edit").hidden=false;return;}if(del&&confirm("¿Eliminar este producto del catálogo?")){try{await deleteDoc(doc(db,"agroProducts",del.dataset.delete));toast("Producto eliminado.");}catch(err){toast("No fue posible eliminar: "+err.message);}}});
+function resetForm(){$("product-form").reset();$("product-id").value="";$("product-active").checked=true;editingId=null;$("cancel-edit").hidden=true;$("photo-upload-status").textContent="";}
+
+async function uploadPhotoToDrive(file){
+ if(!DRIVE_UPLOAD_URL.startsWith("https://script.google.com/"))throw new Error("Falta conectar Google Drive. Primero debemos publicar el servicio de Apps Script.");
+ if(!file||!file.type.startsWith("image/"))throw new Error("Selecciona una fotografía válida.");
+ if(file.size>8*1024*1024)throw new Error("La fotografía debe pesar máximo 8 MB.");
+ const frame=document.createElement("iframe"),target="drive-upload-"+Date.now();
+ frame.name=target;frame.style.display="none";document.body.appendChild(frame);
+ const form=document.createElement("form");form.method="POST";form.enctype="multipart/form-data";form.action=DRIVE_UPLOAD_URL;form.target=target;form.style.display="none";
+ const photo=document.createElement("input");photo.type="file";photo.name="photo";photo.accept="image/*";
+ const name=document.createElement("input");name.type="hidden";name.name="productName";name.value=$("product-name").value.trim()||"producto";
+ const transfer=new DataTransfer();transfer.items.add(file);photo.files=transfer.files;form.append(photo,name);document.body.appendChild(form);
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>finish(new Error("La carga tardó demasiado. Intenta nuevamente.")),60000);
+  const finish=(err,data)=>{clearTimeout(timer);window.removeEventListener("message",listener);form.remove();frame.remove();err?reject(err):resolve(data.url);};
+  const listener=e=>{if(e.source!==frame.contentWindow||e.data?.type!=="drive-photo-upload")return;if(e.data.ok&&e.data.url)finish(null,e.data);else finish(new Error(e.data.error||"No se pudo guardar la fotografía en Drive."));};
+  window.addEventListener("message",listener);form.submit();
+ });
+}
+async function handlePhotoSelection(input){
+ const file=input.files?.[0];if(!file)return;
+ $("photo-upload-status").textContent="Subiendo fotografía a Google Drive…";
+ try{$("product-image-url").value=await uploadPhotoToDrive(file);$("photo-upload-status").textContent="Fotografía guardada en Drive correctamente.";}
+ catch(err){$("photo-upload-status").textContent=err.message;input.value="";}
+}
+$("product-photo-camera").addEventListener("change",e=>handlePhotoSelection(e.target));
+$("product-photo-file").addEventListener("change",e=>handlePhotoSelection(e.target));
+\nfunction renderAdmin(){const list=products.filter(p=>!p.id.startsWith("demo-"));$("admin-products").innerHTML=list.map(p=>`<div class="admin-row"><span><b>${escapeHtml(p.name)}</b><br><small>${escapeHtml(p.reference||"")} · ${money(p.price)}</small></span><span><button data-edit="${p.id}">Editar</button> <button data-delete="${p.id}">Eliminar</button></span></div>`).join("")||"<small>Aún no hay productos guardados.</small>";}
+$("admin-products").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit]");const del=e.target.closest("[data-delete]");if(edit){const p=products.find(x=>x.id===edit.dataset.edit);if(!p)return;editingId=p.id;$("product-id").value=p.id;$("product-name").value=p.name;$("product-ref").value=p.reference||"";$("product-category").value=p.category;$("product-price").value=p.price;$("product-stock").value=p.stock||0;$("product-description").value=p.description||"";$("product-image-url").value=p.imageUrl||"";$("product-photo-camera").value="";$("product-photo-file").value="";$("product-active").checked=p.active!==false;$("cancel-edit").hidden=false;return;}if(del&&confirm("¿Eliminar este producto del catálogo?")){try{await deleteDoc(doc(db,"agroProducts",del.dataset.delete));toast("Producto eliminado.");}catch(err){toast("No fue posible eliminar: "+err.message);}}});
 $("owner-open").onclick=()=>{$("owner-modal").hidden=false;};$("owner-open-mobile").onclick=()=>{$("nav").classList.remove("open");$("owner-modal").hidden=false;};$("owner-close").onclick=()=>$("owner-modal").hidden=true;$("cancel-edit").onclick=resetForm;
 $("login-form").addEventListener("submit",async e=>{e.preventDefault();if(!firebaseReady){$("login-message").textContent="La conexión Firebase aún no está configurada. Revisa tienda-agropecuaria/tienda.js.";return;}try{const credential=await signInWithEmailAndPassword(auth,$("owner-email").value,$("owner-password").value);if(credential.user.email.toLowerCase()!==OWNER_EMAIL.toLowerCase()){await signOut(auth);throw new Error("Esta cuenta no está autorizada como propietaria.");}$("login-message").textContent="";}catch(err){$("login-message").textContent="No se pudo iniciar sesión: "+err.message;}});
 if(firebaseReady)onAuthStateChanged(auth,user=>{const allowed=user&&user.email.toLowerCase()===OWNER_EMAIL.toLowerCase();$("owner-login").hidden=!!allowed;$("owner-panel").hidden=!allowed;if(allowed){$("owner-session").textContent="Sesión: "+user.email;if(unsubscribePublic){unsubscribePublic();unsubscribePublic=null;}if(unsubscribe)unsubscribe();unsubscribe=onSnapshot(query(collection(db,"agroProducts"),orderBy("createdAt","desc")),snap=>{products=snap.docs.map(d=>({id:d.id,...d.data()}));renderProducts();renderAdmin();},err=>toast("Error cargando catálogo: "+err.message));}else{if(unsubscribe){unsubscribe();unsubscribe=null;}if(firebaseReady&&!unsubscribePublic)unsubscribePublic=onSnapshot(query(collection(db,"agroProducts"),where("active","==",true),orderBy("createdAt","desc")),snap=>{products=snap.docs.map(d=>({id:d.id,...d.data()}));renderProducts();},err=>toast("No se pudo cargar el catálogo: "+err.message));else if(!firebaseReady){products=[...sampleProducts];renderProducts();}}});
