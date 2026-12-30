@@ -54,7 +54,7 @@ async function uploadPhotoToDrive(file){
  return new Promise((resolve,reject)=>{
   const finish=(err,data)=>{clearTimeout(timer);window.removeEventListener("message",listener);form.remove();frame.remove();err?reject(err):resolve(data.url);};
   const timer=setTimeout(()=>finish(new Error("La carga tardó demasiado. Intenta nuevamente.")),60000);
-  const listener=e=>{if(!e.origin.endsWith("googleusercontent.com")||e.data?.type!=="drive-photo-upload")return;if(e.data.ok&&e.data.url)finish(null,e.data);else finish(new Error(e.data.error||"No se pudo guardar la fotografía en Drive."));};
+  const listener=e=>{if(!(e.origin==="https://script.google.com"||e.origin.endsWith(".googleusercontent.com"))||e.data?.type!=="drive-photo-upload")return;if(e.data.ok&&e.data.url)finish(null,e.data);else finish(new Error(e.data.error||"No se pudo guardar la fotografía en Drive."));};
   window.addEventListener("message",listener);form.submit();
  });
 }
