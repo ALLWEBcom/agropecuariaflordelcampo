@@ -22,13 +22,11 @@ panel.innerHTML = `<header><h2>Contabilidad</h2><button type="button" id="c-cerr
 <h3>Ventas del periodo</h3><button type="button" id="c-csv">Descargar para Excel</button><div class="c-tabla"><table><thead><tr><th>Fecha</th><th>Producto</th><th>Cant.</th><th>Venta</th><th>Costo</th><th>Ganancia</th><th></th></tr></thead><tbody id="c-ventas"></tbody></table></div>`;
 document.body.appendChild(panel);
 
-const botones = [[".header-actions", "owner-button"], ["#nav", "mobile-owner-link"]].map(([sitio, clase]) => {
-  const b = document.createElement("button");
-  b.type = "button"; b.className = clase; b.textContent = "📊 Contabilidad"; b.hidden = true; b.dataset.conta = "";
-  b.onclick = () => { $("nav").classList.remove("open"); pintar(); panel.showModal(); };
-  document.querySelector(sitio)?.appendChild(b);
-  return b;
-});
+// Contabilidad solo se abre desde el panel del propietario (requiere iniciar sesión).
+const boton = document.createElement("button");
+boton.type = "button"; boton.className = "btn primary full"; boton.textContent = "📊 Contabilidad"; boton.hidden = true; boton.dataset.conta = "";
+boton.onclick = () => { pintar(); panel.showModal(); };
+$("owner-session").after(boton);
 
 const delPeriodo = () => {
   const p = $("c-periodo").value, hoy = dia(new Date());
@@ -106,7 +104,7 @@ if (app) {
   db = getFirestore(app);
   onAuthStateChanged(getAuth(app), user => {
     const admin = user?.email?.toLowerCase() === OWNER;
-    botones.forEach(b => b.hidden = !admin);
+    boton.hidden = !admin;
     cortar.forEach(f => f()); cortar = []; productos = []; costos = {}; ventas = [];
     if (!admin) { panel.close(); pintar(); return; }
     const oir = (nombre, usar) => cortar.push(onSnapshot(collection(db, nombre), s => { usar(s.docs); pintar(); },
