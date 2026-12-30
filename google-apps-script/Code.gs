@@ -24,6 +24,6 @@ function doPost(e) {
 }
 function sendResult(result) {
   const safe=JSON.stringify(result).replace(/</g,"\\u003c");
-  return HtmlService.createHtmlOutput("<!doctype html><html><body><script>parent.postMessage("+safe+",'*');</script></body></html>")
+  return HtmlService.createHtmlOutput("<!doctype html><html><body><script>window.top.postMessage("+safe+",'*');</script></body></html>")
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
