@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tienda-agropecuaria/tienda.css">
-<link rel="stylesheet" href="tienda-agropecuaria/efectos.css">
+<link rel="stylesheet" href="tienda-agropecuaria/efectos.css?v=2">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 </head>
@@ -17,7 +17,7 @@
 <header class="topbar"><a class="brand" href="#inicio"><img class="brand-logo" src="assets/logo.webp" alt="Logo Flor del Campo"><span><b>FLOR DEL CAMPO</b><small>AGROPECUARIA</small></span></a>
 <button class="mobile-menu" id="mobile-menu" aria-label="Abrir menú">☰</button>
 <nav id="nav"><a href="#inicio">Inicio</a><a href="#categorias">Categorías</a><a href="#productos">Productos</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a><button class="mobile-owner-link" id="owner-open-mobile" type="button">🔐 Acceso del propietario</button></nav>
-<div class="header-actions"><button class="cart-button" id="open-cart">Carrito <span id="cart-count">0</span></button><button class="owner-button" id="owner-open">Propietario</button></div></header>
+<div class="header-actions"><button class="cart-button" id="open-cart" aria-label="Carrito de compras"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12h11.2L21 7H6"/></svg><span id="cart-count">0</span></button><button class="owner-button" id="owner-open">Propietario</button></div></header>
 <main id="inicio">
 <section class="hero hero-premium">
 <div class="hero-copy">
@@ -49,4 +49,5 @@
 <script type="module" src="tienda-agropecuaria/tienda.js?v=20261230-3"></script>
 <script src="tienda-agropecuaria/mejoras.js"></script>
 <script src="tienda-agropecuaria/efectos.js"></script>
+<script type="module" src="tienda-agropecuaria/contabilidad.js"></script>
 </body></html>
