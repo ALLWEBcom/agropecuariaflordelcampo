@@ -11,7 +11,7 @@ function doPost(e) {
     if (verify.getResponseCode() !== 200) throw new Error("La sesión no es válida. Vuelve a ingresar.");
     const user = JSON.parse(verify.getContentText()).users?.[0];
     if (!user || String(user.email || "").toLowerCase() !== OWNER_EMAIL.toLowerCase()) throw new Error("No tienes autorización para subir fotografías.");
-    if (!p.photoBase64 || !p.mimeType || !String(p.mimeType).startsWith("image/")) throw new Error("No se recibió una fotografía válida.");
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];\n    if (!p.photoBase64 || !allowedTypes.includes(String(p.mimeType).toLowerCase())) throw new Error("Solo se permiten imágenes JPG, PNG, WebP o GIF.");
     const bytes = Utilities.base64Decode(p.photoBase64);
     if (bytes.length > 5 * 1024 * 1024) throw new Error("La fotografía supera el límite de 5 MB.");
     const ext = String(p.mimeType).split("/")[1].replace(/[^a-z0-9]/gi,"") || "jpg";
