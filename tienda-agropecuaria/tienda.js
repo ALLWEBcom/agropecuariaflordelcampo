@@ -189,3 +189,18 @@ document.getElementById("welcome-enter").addEventListener("click",()=>{
  document.body.classList.remove("welcome-active");
  setTimeout(()=>welcomeScreen.remove(),1000);
 },{once:true});
+
+
+// Tocar la foto de un producto la amplía y muestra la descripción completa.
+const visor=document.createElement("dialog");visor.id="visor";
+visor.innerHTML='<button type="button" class="close" aria-label="Cerrar">×</button><img alt=""><h3></h3><p></p>';
+document.body.appendChild(visor);
+visor.addEventListener("click",e=>{if(e.target===visor||e.target.closest(".close"))visor.close();});
+$("product-grid").addEventListener("click",e=>{
+ const foto=e.target.closest(".product-visual img");if(!foto)return;
+ const id=foto.closest(".product-card").querySelector("[data-add]").dataset.add,p=products.find(x=>x.id===id);if(!p)return;
+ const grande=visor.querySelector("img");grande.src=foto.src;grande.alt=p.name;
+ visor.querySelector("h3").textContent=p.name;
+ visor.querySelector("p").textContent=p.description||"Consulta más información por WhatsApp.";
+ visor.showModal();
+});

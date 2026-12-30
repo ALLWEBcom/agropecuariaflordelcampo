@@ -30,3 +30,12 @@
 .c-tabla th,.c-tabla td{padding:8px;text-align:left;border-bottom:1px solid #e6e9df}.c-tabla input{width:110px}
 /* Menú a la derecha en computador */
 @media(min-width:901px){body .topbar nav{margin-left:auto}}
+/* Foto ampliada */
+.product-visual img{cursor:zoom-in}
+.product-tag{pointer-events:none}
+#visor{width:min(720px,94vw);max-height:92vh;max-height:92dvh;border:0;border-radius:16px;padding:16px;background:#fff;color:#1d2a20}
+#visor::backdrop{background:#000c}
+#visor img{display:block;width:100%;max-height:65vh;object-fit:contain}
+#visor h3{margin:14px 0 6px;color:#102f20}
+#visor p{margin:0;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+#visor .close{display:block;margin:0 0 8px auto}

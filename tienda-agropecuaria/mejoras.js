@@ -40,7 +40,7 @@
     .mobile-menu{color:#fff;min-width:44px;min-height:44px}
     .hero-premium{min-height:0;padding:48px 22px 56px}
   }
-  @media(max-width:430px){.product-info p{display:none}}
+  .product-info p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
   `;
   const style = document.createElement("style");
   style.textContent = css;
