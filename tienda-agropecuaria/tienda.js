@@ -13,7 +13,7 @@ const firebaseConfig = {
 };
 const OWNER_EMAIL = "Agropecuariaflordelcampo1@gmail.com";
 // Pega aquí la URL de implementación de Google Apps Script después de desplegarla como aplicación web.
-const DRIVE_UPLOAD_URL = "PEGAR_URL_APPS_SCRIPT_AQUI";
+const DRIVE_UPLOAD_URL = "https://script.google.com/macros/s/AKfycbw9AAf2xxfuiJnps9gfKpnOIB0Y8iAGoOj__FA2PyrvNXCypD-aXYjsp6NF63d5R4iA/exec";
 const DRIVE_FOLDER_ID = "14IIFIG11nqAKzoqgfI-qYZS8M7FNldpt";
 const WHATSAPP_NUMBER = "573000999837"; // WhatsApp de Agropecuaria Flor del Campo.
 
