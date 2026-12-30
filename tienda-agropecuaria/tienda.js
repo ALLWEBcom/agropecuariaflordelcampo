@@ -42,7 +42,17 @@ $("open-cart").onclick=()=>$("cart-overlay").hidden=false;$("close-cart").onclic
 $("mobile-menu").onclick=()=>$("nav").classList.toggle("open");$("year").textContent=new Date().getFullYear();
 function resetForm(){$("product-form").reset();$("product-id").value="";$("product-active").checked=true;editingId=null;$("cancel-edit").hidden=true;$("photo-upload-status").textContent="";}
 
+async function reducirFoto(file){
+ try{
+  const img=await createImageBitmap(file),k=Math.min(1,1400/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.82));
+  return blob&&blob.size<file.size?new File([blob],"foto.jpg",{type:"image/jpeg"}):file;
+ }catch{return file;}
+}
 async function uploadPhotoToDrive(file){
+ if(file)file=await reducirFoto(file);
  if(!DRIVE_UPLOAD_URL.startsWith("https://script.google.com/"))throw new Error("Falta conectar Google Drive: configura la URL de Apps Script.");
  if(!file||!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type))throw new Error("Selecciona una imagen JPG, PNG, WebP o GIF.");
  if(file.size>5*1024*1024)throw new Error("La fotografía debe pesar máximo 5 MB.");
@@ -55,7 +65,7 @@ async function uploadPhotoToDrive(file){
  Object.entries(fields).forEach(([key,value])=>{const input=document.createElement("input");input.type="hidden";input.name=key;input.value=value;form.appendChild(input);});document.body.appendChild(form);
  return new Promise((resolve,reject)=>{
   const finish=(err,data)=>{clearTimeout(timer);window.removeEventListener("message",listener);form.remove();frame.remove();err?reject(err):resolve(data.url);};
-  const timer=setTimeout(()=>finish(new Error("La carga tardó demasiado. Intenta nuevamente.")),60000);
+  const timer=setTimeout(()=>finish(new Error("Google Drive no respondió. Revisa que Apps Script tenga publicada la nueva versión.")),150000);
   const listener=e=>{if(!/^https:\/\/([a-z0-9-]+\.)*googleusercontent\.com$/i.test(e.origin)||e.data?.type!=="drive-photo-upload"||e.data.requestId!==target)return;if(e.data.ok&&e.data.url)finish(null,e.data);else finish(new Error(e.data.error||"No se pudo guardar la fotografía en Drive."));};
   window.addEventListener("message",listener);form.submit();
  });
