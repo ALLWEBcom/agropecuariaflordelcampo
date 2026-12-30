@@ -33,8 +33,7 @@
 
   /* Menú: visible en tableta y legible en celular */
   @media(min-width:761px) and (max-width:900px){
-    .topbar nav{display:flex;gap:12px;font-size:12px}
-    .brand span{display:none}
+        .brand span{display:none}
   }
   @media(max-width:760px){
     .topbar nav{background:#0d311d;top:70px}

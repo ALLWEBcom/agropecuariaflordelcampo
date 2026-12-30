@@ -28,3 +28,5 @@
 .c-venta{display:flex;flex-wrap:wrap;gap:8px}.c-venta select{flex:1;min-width:180px}.c-venta input{width:90px}
 .c-tabla{overflow-x:auto}.c-tabla table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
 .c-tabla th,.c-tabla td{padding:8px;text-align:left;border-bottom:1px solid #e6e9df}.c-tabla input{width:110px}
+/* Menú a la derecha en computador */
+@media(min-width:901px){body .topbar nav{margin-left:auto}}

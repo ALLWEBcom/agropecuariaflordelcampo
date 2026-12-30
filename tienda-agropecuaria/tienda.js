@@ -42,14 +42,21 @@ $("open-cart").onclick=()=>$("cart-overlay").hidden=false;$("close-cart").onclic
 $("mobile-menu").onclick=()=>$("nav").classList.toggle("open");$("year").textContent=new Date().getFullYear();
 function resetForm(){$("product-form").reset();$("product-id").value="";$("product-active").checked=true;editingId=null;$("cancel-edit").hidden=true;$("photo-upload-status").textContent="";}
 
+// Convierte cualquier foto (también las muy grandes del celular) en un JPG liviano.
 async function reducirFoto(file){
+ const url=URL.createObjectURL(file);
  try{
-  const img=await createImageBitmap(file),k=Math.min(1,1400/Math.max(img.width,img.height));
-  const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  const img=new Image();img.src=url;await img.decode();
+  const k=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
   const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
   const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.82));
-  return blob&&blob.size<file.size?new File([blob],"foto.jpg",{type:"image/jpeg"}):file;
- }catch{return file;}
+  if(!blob)throw new Error("sin imagen");
+  return new File([blob],"foto.jpg",{type:"image/jpeg"});
+ }catch{
+  if(["image/jpeg","image/png","image/webp","image/gif"].includes(file.type))return file;
+  throw new Error("Tu celular guardó la foto en un formato que no se puede leer. Cambia la cámara a JPG e inténtalo de nuevo.");
+ }finally{URL.revokeObjectURL(url);}
 }
 async function uploadPhotoToDrive(file){
  if(file)file=await reducirFoto(file);
@@ -70,11 +77,15 @@ async function uploadPhotoToDrive(file){
   window.addEventListener("message",listener);form.submit();
  });
 }
+let subiendoFoto=false;
 async function handlePhotoSelection(input){
  const file=input.files?.[0];if(!file)return;
- $("photo-upload-status").textContent="Subiendo fotografía a Google Drive…";
- try{$("product-image-url").value=await uploadPhotoToDrive(file);$("photo-upload-status").textContent="Fotografía guardada en Drive correctamente.";}
- catch(err){$("photo-upload-status").textContent=err.message;input.value="";}
+ const guardar=$("product-form").querySelector("button:not([type])");
+ subiendoFoto=true;guardar.disabled=true;
+ $("photo-upload-status").textContent="Subiendo fotografía… espera antes de guardar.";
+ try{$("product-image-url").value=await uploadPhotoToDrive(file);$("photo-upload-status").textContent="✅ Fotografía guardada. Ya puedes guardar el producto.";}
+ catch(err){$("photo-upload-status").textContent="❌ "+err.message;}
+ finally{input.value="";subiendoFoto=false;guardar.disabled=false;}
 }
 $("product-photo-camera").addEventListener("change",e=>handlePhotoSelection(e.target));
 $("product-photo-file").addEventListener("change",e=>handlePhotoSelection(e.target));
@@ -85,7 +96,7 @@ $("owner-open").onclick=()=>{$("owner-modal").hidden=false;};$("owner-open-mobil
 $("login-form").addEventListener("submit",async e=>{e.preventDefault();if(!firebaseReady){$("login-message").textContent="La conexión Firebase aún no está configurada. Revisa tienda-agropecuaria/tienda.js.";return;}try{const credential=await signInWithEmailAndPassword(auth,$("owner-email").value,$("owner-password").value);if(credential.user.email.toLowerCase()!==OWNER_EMAIL.toLowerCase()){await signOut(auth);throw new Error("Esta cuenta no está autorizada como propietaria.");}$("login-message").textContent="";}catch(err){$("login-message").textContent="No se pudo iniciar sesión: "+err.message;}});
 if(firebaseReady)onAuthStateChanged(auth,user=>{const allowed=user&&user.email.toLowerCase()===OWNER_EMAIL.toLowerCase();$("owner-login").hidden=!!allowed;$("owner-panel").hidden=!allowed;if(allowed){$("owner-session").textContent="Sesión: "+user.email;if(unsubscribePublic){unsubscribePublic();unsubscribePublic=null;}if(unsubscribe)unsubscribe();unsubscribe=onSnapshot(query(collection(db,"agroProducts"),orderBy("createdAt","desc")),snap=>{products=snap.docs.map(d=>({id:d.id,...d.data()}));renderProducts();renderAdmin();},err=>toast("Error cargando catálogo: "+err.message));}else{if(unsubscribe){unsubscribe();unsubscribe=null;}if(firebaseReady&&!unsubscribePublic)unsubscribePublic=onSnapshot(query(collection(db,"agroProducts"),where("active","==",true),orderBy("createdAt","desc")),snap=>{products=snap.docs.map(d=>({id:d.id,...d.data()}));renderProducts();},err=>toast("No se pudo cargar el catálogo: "+err.message));else if(!firebaseReady){products=[...sampleProducts];renderProducts();}}});
 $("logout").onclick=()=>signOut(auth);
-$("product-form").addEventListener("submit",async e=>{e.preventDefault();if(!auth?.currentUser||auth.currentUser.email.toLowerCase()!==OWNER_EMAIL.toLowerCase())return;const message=$("product-message");message.textContent="Guardando…";try{const imageUrl=normalizeImageUrl($("product-image-url").value);const name=$("product-name").value.trim(),price=Number($("product-price").value),stock=Number($("product-stock").value);if(name.length<2||name.length>100)throw new Error("El nombre debe tener entre 2 y 100 caracteres.");if(!Number.isFinite(price)||price<0)throw new Error("Ingresa un precio válido, igual o superior a cero.");if(!Number.isInteger(stock)||stock<0)throw new Error("Las existencias deben ser un número entero igual o superior a cero.");const data={name,reference:$("product-ref").value.trim().slice(0,40),category:$("product-category").value,price,stock,description:$("product-description").value.trim().slice(0,500),active:$("product-active").checked,imageUrl,updatedAt:serverTimestamp()};if(editingId)await updateDoc(doc(db,"agroProducts",editingId),data);else await addDoc(collection(db,"agroProducts"),{...data,createdAt:serverTimestamp()});message.textContent="Producto guardado correctamente.";resetForm();}catch(err){message.textContent="No se pudo guardar: "+err.message;}});
+$("product-form").addEventListener("submit",async e=>{e.preventDefault();if(!auth?.currentUser||auth.currentUser.email.toLowerCase()!==OWNER_EMAIL.toLowerCase())return;const message=$("product-message");if(subiendoFoto){message.textContent="Espera a que termine de subir la fotografía.";return;}message.textContent="Guardando…";try{const imageUrl=normalizeImageUrl($("product-image-url").value);const name=$("product-name").value.trim(),price=Number($("product-price").value),stock=Number($("product-stock").value);if(name.length<2||name.length>100)throw new Error("El nombre debe tener entre 2 y 100 caracteres.");if(!Number.isFinite(price)||price<0)throw new Error("Ingresa un precio válido, igual o superior a cero.");if(!Number.isInteger(stock)||stock<0)throw new Error("Las existencias deben ser un número entero igual o superior a cero.");const data={name,reference:$("product-ref").value.trim().slice(0,40),category:$("product-category").value,price,stock,description:$("product-description").value.trim().slice(0,500),active:$("product-active").checked,imageUrl,updatedAt:serverTimestamp()};if(editingId)await updateDoc(doc(db,"agroProducts",editingId),data);else await addDoc(collection(db,"agroProducts"),{...data,createdAt:serverTimestamp()});message.textContent="Producto guardado correctamente.";resetForm();}catch(err){message.textContent="No se pudo guardar: "+err.message;}});
 renderProducts();renderCart();
 
 
