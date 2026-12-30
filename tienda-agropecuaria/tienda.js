@@ -43,18 +43,17 @@ $("mobile-menu").onclick=()=>$("nav").classList.toggle("open");$("year").textCon
 function resetForm(){$("product-form").reset();$("product-id").value="";$("product-active").checked=true;editingId=null;$("cancel-edit").hidden=true;$("photo-upload-status").textContent="";}
 
 async function uploadPhotoToDrive(file){
- if(!DRIVE_UPLOAD_URL.startsWith("https://script.google.com/"))throw new Error("Falta conectar Google Drive. Primero debemos publicar el servicio de Apps Script.");
+ if(!DRIVE_UPLOAD_URL.startsWith("https://script.google.com/"))throw new Error("Falta conectar Google Drive: configura la URL de Apps Script.");
  if(!file||!file.type.startsWith("image/"))throw new Error("Selecciona una fotografía válida.");
- if(file.size>8*1024*1024)throw new Error("La fotografía debe pesar máximo 8 MB.");
- const frame=document.createElement("iframe"),target="drive-upload-"+Date.now();
- frame.name=target;frame.style.display="none";document.body.appendChild(frame);
- const form=document.createElement("form");form.method="POST";form.enctype="multipart/form-data";form.action=DRIVE_UPLOAD_URL;form.target=target;form.style.display="none";
- const photo=document.createElement("input");photo.type="file";photo.name="photo";photo.accept="image/*";
- const name=document.createElement("input");name.type="hidden";name.name="productName";name.value=$("product-name").value.trim()||"producto";const token=document.createElement("input");token.type="hidden";token.name="idToken";token.value=await auth.currentUser.getIdToken();
- const transfer=new DataTransfer();transfer.items.add(file);photo.files=transfer.files;form.append(photo,name,token);document.body.appendChild(form);
+ if(file.size>5*1024*1024)throw new Error("La fotografía debe pesar máximo 5 MB.");
+ const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("No se pudo leer la fotografía."));reader.readAsDataURL(file);});
+ const frame=document.createElement("iframe"),target="drive-upload-"+Date.now();frame.name=target;frame.style.display="none";document.body.appendChild(frame);
+ const form=document.createElement("form");form.method="POST";form.enctype="application/x-www-form-urlencoded";form.action=DRIVE_UPLOAD_URL;form.target=target;form.style.display="none";
+ const fields={photoBase64:String(dataUrl).split(",")[1],mimeType:file.type,productName:$("product-name").value.trim()||"producto",idToken:await auth.currentUser.getIdToken()};
+ Object.entries(fields).forEach(([key,value])=>{const input=document.createElement("input");input.type="hidden";input.name=key;input.value=value;form.appendChild(input);});document.body.appendChild(form);
  return new Promise((resolve,reject)=>{
-  const timer=setTimeout(()=>finish(new Error("La carga tardó demasiado. Intenta nuevamente.")),60000);
   const finish=(err,data)=>{clearTimeout(timer);window.removeEventListener("message",listener);form.remove();frame.remove();err?reject(err):resolve(data.url);};
+  const timer=setTimeout(()=>finish(new Error("La carga tardó demasiado. Intenta nuevamente.")),60000);
   const listener=e=>{if(e.source!==frame.contentWindow||e.data?.type!=="drive-photo-upload")return;if(e.data.ok&&e.data.url)finish(null,e.data);else finish(new Error(e.data.error||"No se pudo guardar la fotografía en Drive."));};
   window.addEventListener("message",listener);form.submit();
  });
